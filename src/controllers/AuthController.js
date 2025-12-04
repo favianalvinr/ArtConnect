@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../model/user.js";
+import Art from "../model/Art.js";
 
 
 // Register controller
@@ -93,6 +94,30 @@ export const login = async (req, res) => {
 
 };
 
+// Get my profile controller
+export const getMyprofile = async (req, res) => {
+    const userId = req.userId;
+    try {
+        const user = await User.findByPk(userId, {
+            attributes: ["id", "name", "email", "avatar", "bio", "createdAt"],
+            include: [{ model: Art, as: "arts", attributes: ['id', 'title', 'description', 'imageUrl', 'createdAt'] }],
+        });
+        if (!user) {
+            return res.status(404).json({ message: "User tidak ditemukan" });
+        }
+        res.status(200).json(user);
+    } catch (error) {
+        console.error('Error fetching user profile:', error);
+        res.status(500).json({ 
+            message: "Gagal mengambil profil pengguna.",
+            errorDetail: error.message
+        });
+    }
+};
+
+
+
+// Logout controller
 export const logout = (req, res) => {
   try {
     // Implementasi logout tergantung pada bagaimana token disimpan di sisi klien.

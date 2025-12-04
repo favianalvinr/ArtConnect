@@ -26,7 +26,7 @@ export const createArt = async (req, res) => {
 export const getAllArts = async (req, res) => {
   try {
     const arts = await Art.findAll({
-      include: [{ model: User, attributes: ["id", "name", "email"] }],
+      include: [{ model: User, as: "user", attributes: ["id", "name", "email"] }],
     });
     res.status(200).json(arts);
   } catch (error) {
@@ -42,7 +42,7 @@ export const getArtById = async (req, res) => {
   const artId = req.params.id;
   try {
     const art = await Art.findByPk(artId, {
-      include: [{ model: User, attributes: ["id", "name", "email"] }],
+      include: [{ model: User, as: 'user',attributes: ["id", "name", "email"] }],
     });
     if (!art) {
       return res.status(404).json({ message: "karya tidak ditemukan" });
